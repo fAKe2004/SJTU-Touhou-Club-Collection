@@ -1,0 +1,545 @@
+<html>
+<meta name="viewport" content="width=device-width, initial-scale=0.6">
+
+<body>
+    <div id="content" class="d-flex flex-column align-items-center">
+        <div class="d-flex flex-column align-items-center">
+            <h1>音频外链版歌牌播放器</h1>
+            <h5>幻想星颜萃版</h5>
+        </div>
+        <!-- audio -->
+        <div class="d-flex flex-row align-items-center">
+            <div class="p-2">
+                <audio controls="controls" src="http://music.163.com/song/media/outer/url?id=22766017" id="player"
+                    type="audio/ogg" loop style="width: 600px"></audio>
+            </div>
+        </div>
+        <!-- 播放控制区 -->
+        <div class="d-flex flex-row align-items-center">
+            <div class="p-2">
+                <button type="button" class="btn btn-primary" onclick="javascript: nextMusic()">下一首</button>
+            </div>
+            <div class="p-2">
+                <button type="button" class="btn btn-success" onclick="javascript: lastMusic()">上一首</button>
+            </div>
+            <div class="p-2">
+                <button id="answer-switch" type="button" class="btn btn-warning"
+                    onclick="javascript: switchAnswer()">显示答案</button>
+            </div>
+            <div class="p-2">
+                <button id="audio-switch" type="button" class="btn btn-info"
+                    onclick="javascript: switchAudio()">播放/暂停</button>
+            </div>
+        </div>
+        <!-- 答案显示区 -->
+        <div class="d-flex flex-column align-items-center">
+            <h3>正在播放歌曲</h3>
+            <button id="answer-display-switch" type="button" class="btn btn-primary btn-sm" onclick="javascript: answerDisplaySwitch()">默认显示答案</button>
+            <table id='playing-table' class="table table-striped" hidden>
+                <tr>
+                    <td>曲名</td>
+                    <td>牌名</td>
+                </tr>
+            </table>
+        </div>
+        <!-- 歌曲列表 -->
+        <div class="d-flex flex-row align-items-upper">
+            <div class="d-flex flex-column align-items-center p-3" style="width: 50%;">
+                <h3>未播放歌曲</h3>
+                <div style="height: 600px; overflow: auto;">
+                    <table id='unplayed-table' class="table table-striped">
+                        <tr>
+                            <td>曲名</td>
+                            <td>牌名</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="d-flex flex-column align-items-center p-3" style="width: 50%;">
+                <h3>已播放歌曲</h3>
+                <div style="height: 600px; overflow: auto;">
+                    <table id='played-table' class="table table-striped">
+                        <tr>
+                            <td>曲名</td>
+                            <td>牌名</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- 完整列表 -->
+        <div class="d-flex flex-column align-items-center table-responsive">
+            <h2>完整列表</h2>
+            <table id='full-table' class="table table-striped">
+                <tr>
+                    <td>曲名</td>
+                    <td>牌名</td>
+                    <td>链接</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</body>
+
+<head>
+    <meta charset="UTF-8">
+    <title>音频外链版歌牌播放器</title>
+    <meta name="description" content="音频外链版歌牌播放器">
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css">
+    <script>
+        // 防止刷新
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = ''; // Chrome 等浏览器需要设置 returnValue
+        });
+        // 加载完整列表
+        loadFullTable();
+        function loadFullTable() {
+            var data = `TH01-东方灵异传-永远之巫女-永遠の巫女,博丽灵梦,http://music.163.com/song/media/outer/url?id=22636836
+TH01-东方灵异传-陰陽 ~ The Positive and Negative-陰陽 ~ The Positive and Negative,神玉,http://music.163.com/song/media/outer/url?id=22636829
+TH01-东方灵异传-来吧、直到倒地死去的那一刻-いざ、倒れ逝くその時まで,萨丽爱尔,http://music.163.com/song/media/outer/url?id=22636835
+TH01-东方灵异传-同归于尽-死なばもろとも ~ Civilization of Magic,萨丽爱尔,http://music.163.com/song/media/outer/url?id=22636837
+TH01-东方灵异传-星幽剑士-星幽剣士~ The ★Alice-in-Wonderland Angel,矜羯罗,http://music.163.com/song/media/outer/url?id=500684336
+TH02-东方封魔录-She's in a temper!!-She's in a temper!!,里香,http://music.163.com/song/media/outer/url?id=34999157
+TH02-东方封魔录-黑暗的力量-やみのちから,明罗,http://music.163.com/song/media/outer/url?id=34999158
+TH02-东方封魔录-恋色Magic-恋色マジック,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=34999160
+TH02-东方封魔录-Complete Darkness-Complete Darkness,魅魔,http://music.163.com/song/media/outer/url?id=34999161
+TH02-东方封魔录-战车娘所做的梦-戦車むすめのみるゆめ,里香,http://music.163.com/song/media/outer/url?id=34999163
+TH03-东方梦时空-东方妖恋谈-東方妖恋談,博丽灵梦,http://music.163.com/song/media/outer/url?id=22636805
+TH03-东方梦时空-Reincarnation-Reincarnation,魅魔,http://music.163.com/song/media/outer/url?id=22636807
+TH03-东方梦时空-Dim. Dream-Dim. Dream,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22636804
+TH03-东方梦时空-Tabula rasa ～ 空白少女-Tabula rasa ～ 空白少女,爱莲,http://music.163.com/song/media/outer/url?id=22636816
+TH03-东方梦时空-Maniacal Princess-Maniacal Princess,小兔姬,http://music.163.com/song/media/outer/url?id=22636808
+TH03-东方梦时空-梦消失 ～ Lost Dream-夢消失 ～ Lost Dream,卡娜·安娜贝拉尔,http://music.163.com/song/media/outer/url?id=22636810
+TH03-东方梦时空-梦幻游戏 ～ Dream War-夢幻遊戯 ～ Dream War,朝仓理香子,http://music.163.com/song/media/outer/url?id=22636806
+TH03-东方梦时空-魔法决战！ ～ Fight it out!-魔法決戦! ～ Fight it out!,CPU第七人,http://music.163.com/song/media/outer/url?id=22636820
+TH03-东方梦时空-Sailor of Time-Sailor of Time,北白河·千百合,http://music.163.com/song/media/outer/url?id=22636811
+TH03-东方梦时空-Strawberry Crisis!!-Strawberry Crisis,冈崎梦美,http://music.163.com/song/media/outer/url?id=22636814
+TH04-东方幻想乡-装饰战　～ Decoration Battle-装飾戦　～Decoration Battle,奥莲姬,http://music.163.com/song/media/outer/url?id=22636738
+TH04-东方幻想乡-红响曲　～ Scarlet Phoneme-紅響曲  ～ Scarlet Phoneme,胡桃,http://music.163.com/song/media/outer/url?id=22636747
+TH04-东方幻想乡-灵战　～ Perdition crisis-霊戦　～ Perdition crisis,艾丽,http://music.163.com/song/media/outer/url?id=22636741
+TH04-东方幻想乡-少女绮想曲　～ Capriccio-少女綺想曲　～ Capriccio,博丽灵梦,http://music.163.com/song/media/outer/url?id=22636751
+TH04-东方幻想乡-星之器　～ Casket of Star-星の器　～ Casket of Star,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22636742
+TH04-东方幻想乡-沉睡的恐怖 ～Sleeping Terror-眠れる恐怖 ～Sleeping Terror,风见幽香,http://music.163.com/song/media/outer/url?id=22636740
+TH04-东方幻想乡-幽梦　～ Inanimate Dream-幽夢　～ Inanimate Dream,风见幽香,http://music.163.com/song/media/outer/url?id=22636746
+TH04-东方幻想乡-女仆幻想　～ Icemilk Magic-メイド幻想　～ Icemilk Magic,梦月,http://music.163.com/song/media/outer/url?id=22636744
+TH04-东方幻想乡-可爱的恶魔　～ Innocence-かわいい悪魔　～ Innocence,幻月,http://music.163.com/song/media/outer/url?id=22636758
+TH05-东方怪绮谈-魔法阵 ～ Magic Square-魔法陣  ～ Magic Square,萨拉,http://music.163.com/song/media/outer/url?id=22636764
+TH05-东方怪绮谈-灵天 ～ Spiritual Heaven-霊天  ～ Spiritual Heaven,露易兹,http://music.163.com/song/media/outer/url?id=22636763
+TH05-东方怪绮谈-Plastic Mind-プラスチックマインド,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22636767
+TH05-东方怪绮谈-禁忌的魔法 ～ Forbidden Magic-禁断の魔法  ～Forbidden Magic,雪&舞,http://music.163.com/song/media/outer/url?id=22636765
+TH05-东方怪绮谈-绯红的少女 ～ Crimson Dead!!-真紅の少女  ～Crimson Dead!!,雪,http://music.163.com/song/media/outer/url?id=22636779
+TH05-东方怪绮谈-背叛的少女 ～ Judas Kiss-裏切りの少女  ～ Judas Kiss,舞,http://music.163.com/song/media/outer/url?id=22636770
+TH05-东方怪绮谈-可悲的人偶 ～ Doll of Misery-悲しき人形  ～Doll of Misery,梦子,http://music.163.com/song/media/outer/url?id=22636768
+TH05-东方怪绮谈-神话幻想 ～ Infinite Being-神話幻想  ～Infinite Being,神绮,http://music.163.com/song/media/outer/url?id=22636774
+TH05-东方怪绮谈-不可思议之国的爱丽丝-不思議の国のアリス,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22636777
+TH05-东方怪绮谈-the Grimoire of Alice-the Grimoire of Alice,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22636772
+TH06-东方红魔乡-妖魔夜行-妖魔夜行,露米娅,http://music.163.com/song/media/outer/url?id=22636719
+TH06-东方红魔乡-Lunate Elf-ルーネイトエルフ,大妖精,http://music.163.com/song/media/outer/url?id=22636721
+TH06-东方红魔乡-活泼的纯情小姑娘-おてんば恋娘,琪露诺,http://music.163.com/song/media/outer/url?id=22636718
+TH06-东方红魔乡-上海红茶馆 ～ Chinese Tea-上海红茶馆　~ Chinese Tea,红美铃,http://music.163.com/song/media/outer/url?id=22636730
+TH06-东方红魔乡-明治十七年的上海爱丽丝-明治十七年の上海アリス,红美铃,http://music.163.com/song/media/outer/url?id=22636722
+TH06-东方红魔乡-巴瓦鲁魔法图书馆-ヴワル魔法図書館,小恶魔,http://music.163.com/song/media/outer/url?id=22636724
+TH06-东方红魔乡-Locked Girl ～ 少女密室-ラクトガール ～ 少女密室,帕秋莉·诺蕾姬,http://music.163.com/song/media/outer/url?id=22636720
+TH06-东方红魔乡-女仆与血之怀表-メイドと血の懐中時計,十六夜咲夜,http://music.163.com/song/media/outer/url?id=22636732
+TH06-东方红魔乡-月时计 ～ Luna Dial-月時計 ～ ルナ・ダイアル,十六夜咲夜,http://music.163.com/song/media/outer/url?id=22636725
+TH06-东方红魔乡-献给已逝公主的七重奏-亡き王女の為のセプテット,蕾米莉亚·斯卡蕾特,http://music.163.com/song/media/outer/url?id=22636723
+TH06-东方红魔乡-U.N.OWEN就是她吗？-U.N.オーエンは彼女なのか？,芙兰朵露·斯卡蕾特,http://music.163.com/song/media/outer/url?id=22636729
+TH07-东方妖妖梦-Crystallize Silver-クリスタライズシルバー,蕾蒂·霍瓦特洛克,http://music.163.com/song/media/outer/url?id=22636707
+TH07-东方妖妖梦-凋叶棕（withered leaf）-ティアオイエツォン(withered leaf),橙,http://music.163.com/song/media/outer/url?id=22636702
+TH07-东方妖妖梦-布加勒斯特的人偶师-ブクレシュティの人形师,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22636698
+TH07-东方妖妖梦-人偶裁判 ～ 玩弄人形的少女-人形裁判 ～ 人の形弄びし少女,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22636711
+TH07-东方妖妖梦-天空的花都-天空の花の都,莉莉白,http://music.163.com/song/media/outer/url?id=22636703
+TH07-东方妖妖梦-幽灵乐团 ～ Phantom Ensemble-幽霊楽団 ～ Phantom Ensemble,普莉兹姆利巴三姐妹,http://music.163.com/song/media/outer/url?id=22636705
+TH07-东方妖妖梦-东方妖妖梦 ～ Ancient Temple-东方妖々梦 ~ Ancient Temple,魂魄妖梦,http://music.163.com/song/media/outer/url?id=22636701
+TH07-东方妖妖梦-广有射怪鸟事 ～ Till When?-広有射怪鳥事 ～ Till When？,魂魄妖梦,http://music.163.com/song/media/outer/url?id=22636714
+TH07-东方妖妖梦-幽雅地绽放吧、墨染的樱花 ～ Border of Life-幽雅に咲かせ、墨染の桜 ～ Border of Life,西行寺幽幽子,http://music.163.com/song/media/outer/url?id=22636709
+TH07-东方妖妖梦-Border of Life-ボーダーオブライフ,西行寺幽幽子,http://music.163.com/song/media/outer/url?id=22636704
+TH07-东方妖妖梦-少女幻葬 ～ Necro-Fantasy-少女幻葬 ～ Necro-Fantasy,八云蓝,http://music.163.com/song/media/outer/url?id=22636710
+TH07-东方妖妖梦-Necro-Fantasia-ネクロファンタジア,八云紫,http://music.163.com/song/media/outer/url?id=22636708
+TH07.5-东方萃梦想-东方妖恋谈-东方妖恋谈,博丽灵梦,http://music.163.com/song/media/outer/url?id=22765972
+TH07.5-东方萃梦想-少女绮想曲 ～ Capriccio-少女绮想曲 ~ Capriccio,博丽灵梦,http://music.163.com/song/media/outer/url?id=22765996
+TH07.5-东方萃梦想-恋色Magic-恋色マジック,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22765964
+TH07.5-东方萃梦想-魔女们的舞会-魔女達の舞踏会,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22765986
+TH07.5-东方萃梦想-女仆与血之怀表-メイドと血の懐中時計,十六夜咲夜,http://music.163.com/song/media/outer/url?id=22765976
+TH07.5-东方萃梦想-月时计 ～ Luna Dial-月时计 ~ ルナ・ダイアル,十六夜咲夜,http://music.163.com/song/media/outer/url?id=22766000
+TH07.5-东方萃梦想-布加勒斯特的人偶师-ブクレシュティの人形师,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22765967
+TH07.5-东方萃梦想-人偶裁判-人形裁判,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22765990
+TH07.5-东方萃梦想-Locked Girl ～ 少女密室-ラクトガール ~ 少女密室,帕秋莉·诺蕾姬,http://music.163.com/song/media/outer/url?id=22765980
+TH07.5-东方萃梦想-巴瓦鲁魔法图书馆-ヴワル魔法図书馆,小恶魔,http://music.163.com/song/media/outer/url?id=22766003
+TH07.5-东方萃梦想-广有射怪鸟事 ～ Till When?-広有射怪鸟事 ~ Till When ？,魂魄妖梦,http://music.163.com/song/media/outer/url?id=22765970
+TH07.5-东方萃梦想-东方妖妖梦 ～ Ancient Temple-东方妖々梦 ~ Ancient Temple,魂魄妖梦,http://music.163.com/song/media/outer/url?id=22765994
+TH07.5-东方萃梦想-献给已逝公主的七重奏-亡き王女の为のセプテット,蕾米莉亚·斯卡蕾特,http://music.163.com/song/media/outer/url?id=22765966
+TH07.5-东方萃梦想-幽雅地绽放吧、墨染的樱花 ～ Border of Life-幽雅に咲かせ、墨染の桜 ~ Border of Life,西行寺幽幽子,http://music.163.com/song/media/outer/url?id=22765984
+TH07.5-东方萃梦想-夜幕降临 ～ Evening Star-夜が降りてくる ~ Evening Star,八云紫,http://music.163.com/song/media/outer/url?id=22765997
+TH07.5-东方萃梦想-御伽之国的鬼岛 ～ Missing Power-御伽の国の鬼が島 ～ Missing Power,伊吹萃香,http://music.163.com/song/media/outer/url?id=22766006
+TH08-东方永夜抄-蠢蠢的秋月 ～ Mooned Insect-蠢々秋月 ～ Mooned Insect,莉格露·奈特巴格,http://music.163.com/song/media/outer/url?id=22636686
+TH08-东方永夜抄-已经只能听见歌声了-もう歌しか聞こえない,米斯蒂娅·萝蕾拉,http://music.163.com/song/media/outer/url?id=22636681
+TH08-东方永夜抄-Plain Asia-プレインエイジア,上白泽慧音,http://music.163.com/song/media/outer/url?id=22636690
+TH08-东方永夜抄-少女绮想曲 ～ Dream Battle-少女綺想曲 ～ Dream Battle,博丽灵梦,http://music.163.com/song/media/outer/url?id=22636684
+TH08-东方永夜抄-恋色Master spark-恋色マスタースパーク,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22636680
+TH08-东方永夜抄-灰姑娘的笼子 ～ Kagome-Kagome-シンデレラケージ ～ Kagome-Kagome,因幡帝,http://music.163.com/song/media/outer/url?id=22636693
+TH08-东方永夜抄-狂气之瞳 ～ Invisible Full Moon-狂気の瞳 ～ Invisible Full Moon,铃仙·优昙华院·因幡,http://music.163.com/song/media/outer/url?id=22636685
+TH08-东方永夜抄-千年幻想乡 ～ History of the Moon-千年幻想郷 ～ History of the Moon,八意永琳,http://music.163.com/song/media/outer/url?id=22636683
+TH08-东方永夜抄-竹取飞翔 ～ Lunatic Princess-竹取飛翔 ～ Lunatic Princess,蓬莱山辉夜,http://music.163.com/song/media/outer/url?id=22636695
+TH08-东方永夜抄-Voyage1970-ヴォヤージュ1970,蓬莱山辉夜,http://music.163.com/song/media/outer/url?id=22636689
+TH08-东方永夜抄-飘上月球、不死之烟-月まで届け、不死の煙,藤原妹红,http://music.163.com/song/media/outer/url?id=22636687
+TH09-东方花映塚-春色小径 ～ Colorful Path-春色小径 ～ Colorful Path,博丽灵梦,http://music.163.com/song/media/outer/url?id=510172
+TH09-东方花映塚-Oriental Dark Flight-オリエンタルダークフライト,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=510174
+TH09-东方花映塚-Flowering Night-フラワリングナイト,十六夜咲夜,http://music.163.com/song/media/outer/url?id=510177
+TH09-东方花映塚-东方妖妖梦 ～ Ancient Temple-東方妖々夢 ～ Ancient Temple,魂魄妖梦,http://music.163.com/song/media/outer/url?id=510179
+TH09-东方花映塚-狂气之瞳 ～ Invisible Full Moon-狂気の瞳 ～ Invisible Full Moon,铃仙·优昙华院·因幡,http://music.163.com/song/media/outer/url?id=510182
+TH09-东方花映塚-活泼纯情小姑娘的冒险-おてんば恋娘の冒険,琪露诺,http://music.163.com/song/media/outer/url?id=510185
+TH09-东方花映塚-幽灵乐团 ～ Phantom Ensemble-幽霊楽団 ～ Phantom Ensemble,普莉兹姆利巴三姐妹,http://music.163.com/song/media/outer/url?id=510188
+TH09-东方花映塚-已经只能听见歌声了 ～ Flower Mix-もう歌しか聞こえない ～ Flower Mix,米斯蒂娅·萝蕾拉,http://music.163.com/song/media/outer/url?id=510192
+TH09-东方花映塚-宇佐大人的白旗-お宇佐さまの素い幡,因幡帝,http://music.163.com/song/media/outer/url?id=510196
+TH09-东方花映塚-风神少女(Short Version)-風神少女 (Short Version),射命丸文,http://music.163.com/song/media/outer/url?id=510200
+TH09-东方花映塚-剧毒身体 ～ Forsaken Doll-ポイズンボディ ～ Forsaken Doll,梅蒂欣·梅兰可莉,http://music.163.com/song/media/outer/url?id=510204
+TH09-东方花映塚-今昔幻想乡 ～ Flower Land-今昔幻想郷 ～ Flower Land,风见幽香,http://music.163.com/song/media/outer/url?id=510208
+TH09-东方花映塚-第六十年的东方审判　～ Fate of Sixty Years-六十年目の東方裁判　～ Fate of Sixty Years,四季映姬,http://music.163.com/song/media/outer/url?id=510216
+TH09-东方花映塚-彼岸归航 ～ Riverside View-彼岸帰航 ～ Riverside View,小野塚小町,http://music.163.com/song/media/outer/url?id=510212
+TH09.5-东方文花帖-风的循环 ～ Wind Tour-風の循環 ～ Wind Tour,射命丸文,http://music.163.com/song/media/outer/url?id=29710947
+TH09.5-东方文花帖-天狗正凝视着 ～ Black Eyes-天狗が見ている ～ Black Eyes,射命丸文,http://music.163.com/song/media/outer/url?id=29710948
+TH09.5-东方文花帖-东之国的不眠夜-東の国の眠らない夜,射命丸文,http://music.163.com/song/media/outer/url?id=29710949
+TH09.5-东方文花帖-回忆京都-レトロスペクティブ京都,射命丸文,http://music.163.com/song/media/outer/url?id=29710950
+TH09.5-东方文花帖-风神少女-風神少女,射命丸文,http://music.163.com/song/media/outer/url?id=29710952
+TH10-东方风神录-眷爱众生之神 ～ Romantic Fall-人恋し神様 ～ Romantic Fall,秋静叶,http://music.163.com/song/media/outer/url?id=22636639
+TH10-东方风神录-会受稻田姬的斥责啦-稲田姫様に叱られるから,秋穣子,http://music.163.com/song/media/outer/url?id=22636649
+TH10-东方风神录-命运的阴暗面-運命のダークサイド,键山雏,http://music.163.com/song/media/outer/url?id=22636644
+TH10-东方风神录-芥川龙之介的河童 ～ Candid Friend-芥川龍之介の河童 ～ Candid Friend,河城荷取,http://music.163.com/song/media/outer/url?id=22636653
+TH10-东方风神录-Fall of Fall ～ 秋意渐浓之瀑-フォールオブフォール ～ 秋めく滝,犬走椛,http://music.163.com/song/media/outer/url?id=22636645
+TH10-东方风神录-妖怪之山 ～ Mysterious Mountain-妖怪の山 ～ Mysterious Mountain,射命丸文,http://music.163.com/song/media/outer/url?id=22636647
+TH10-东方风神录-信仰是为了虚幻之人-信仰は儚き人間の為に,东风谷早苗,http://music.163.com/song/media/outer/url?id=22636655
+TH10-东方风神录-神圣庄严的古战场 ～ Suwa Foughten Field-神さびた古戦場 ～ Suwa Foughten Field,八坂神奈子,http://music.163.com/song/media/outer/url?id=22636651
+TH10-东方风神录-明日之盛，昨日之俗-明日ハレの日、ケの昨日,洩矢诹访子,http://music.163.com/song/media/outer/url?id=22636646
+TH10-东方风神录-Native Faith-ネイティブフェイス,洩矢诹访子,http://music.163.com/song/media/outer/url?id=22636656
+TH10.5-东方绯想天-黑海中的绯红 ～ Legendary Fish-黒い海に紅く　～ Legendary Fish,永江衣玖,http://music.163.com/song/media/outer/url?id=22765926
+TH10.5-东方绯想天-有顶天变 ～ Wonderful Heaven-有頂天変　～ Wonderful Heaven,比那名居天子,http://music.163.com/song/media/outer/url?id=22765920
+TH10.5-东方绯想天-东方妖恋谈-東方妖恋談,博丽灵梦,http://music.163.com/song/media/outer/url?id=22765905
+TH10.5-东方绯想天-星之器 ～ Casket of Star-星の器　～ Casket of Star,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=22765917
+TH10.5-东方绯想天-Flowering Night-フラワリングナイト,十六夜咲夜,http://music.163.com/song/media/outer/url?id=22765910
+TH10.5-东方绯想天-布加勒斯特的人偶师-ブクレシュティの人形師,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=22765909
+TH10.5-东方绯想天-广有射怪鸟事 ～ Till When?-広有射怪鳥事 ～ Till When？,魂魄妖梦,http://music.163.com/song/media/outer/url?id=22765906
+TH10.5-东方绯想天-Locked Girl ～ 少女密室-ラクトガール　～ 少女密室,帕秋莉·诺蕾姬,http://music.163.com/song/media/outer/url?id=22765921
+TH10.5-东方绯想天-幽雅地绽放吧、墨染的樱花 ～ Border of Life-幽雅に咲かせ、墨染の桜　～ Border of Life,西行寺幽幽子,http://music.163.com/song/media/outer/url?id=22765913
+TH10.5-东方绯想天-献给已逝公主的七重奏-亡き王女の為のセプテット,蕾米莉亚·斯卡蕾特,http://music.163.com/song/media/outer/url?id=22765912
+TH10.5-东方绯想天-狂气之瞳 ～ Invisible Full Moon-狂気の瞳　～ Invisible Full Moon,铃仙·优昙华院·因幡,http://music.163.com/song/media/outer/url?id=22765916
+TH10.5-东方绯想天-风神少女-風神少女,射命丸文,http://music.163.com/song/media/outer/url?id=22765915
+TH10.5-东方绯想天-彼岸归航 ～ Riverside View-彼岸帰航 ~ Riverside View,小野塚小町,http://music.163.com/song/media/outer/url?id=22765911
+TH11-东方地灵殿-昏暗的风穴-暗闇の風穴,琪斯美,http://music.163.com/song/media/outer/url?id=22636622
+TH11-东方地灵殿-被封印的妖怪 ～ Lost Place-封じられた妖怪 ～ Lost Place,黑谷山女,http://music.163.com/song/media/outer/url?id=22636624
+TH11-东方地灵殿-绿眼的嫉妒-緑眼のジェラシー,水桥帕露西,http://music.163.com/song/media/outer/url?id=22636633
+TH11-东方地灵殿-大江山的花之酒宴-華のさかづき大江山,星熊勇仪,http://music.163.com/song/media/outer/url?id=22636627
+TH11-东方地灵殿-少女觉 ～ 3rd eye-少女さとり ～ 3rd eye,古明地觉,http://music.163.com/song/media/outer/url?id=22636636
+TH11-东方地灵殿-尸体旅行 ～ Be of good cheer!-死体旅行~ Be of good cheer!,火焰猫燐,http://music.163.com/song/media/outer/url?id=22636631
+TH11-东方地灵殿-灵知的太阳信仰 ～ Nuclear Fusion-霊知の太陽信仰 ～ Nuclear Fusion,灵乌路空,http://music.163.com/song/media/outer/url?id=22636637
+TH11-东方地灵殿-哈德曼的妖怪少女-ハルトマンの妖怪少女,古明地恋,http://music.163.com/song/media/outer/url?id=22636634
+TH12-东方星莲船-小小的贤将-小さな小さな賢将,娜兹玲,http://music.163.com/song/media/outer/url?id=22636613
+TH12-东方星莲船-请注意万年备用伞-万年置き傘にご注意を,多多良小伞,http://music.163.com/song/media/outer/url?id=22636608
+TH12-东方星莲船-守旧老爹与前卫少女-時代親父とハイカラ少女,云居一轮＆云山,http://music.163.com/song/media/outer/url?id=22636617
+TH12-东方星莲船-Captain Murasa-キャプテン・ムラサ,村纱水蜜,http://music.163.com/song/media/outer/url?id=22636611
+TH12-东方星莲船-虎纹的毘沙门天-虎柄の毘沙門天,寅丸星,http://music.163.com/song/media/outer/url?id=22636619
+TH12-东方星莲船-感情的摩天楼 ～ Cosmic Mind-感情の摩天楼 ～ Cosmic Mind,圣白莲,http://music.163.com/song/media/outer/url?id=22636615
+TH12-东方星莲船-平安时代的外星人-平安のエイリアン,封兽鵺,http://music.163.com/song/media/outer/url?id=22636620
+TH12.3-东方非想天则-信仰是为了虚幻之人-信仰は儚き人间の为に,东风谷早苗,http://music.163.com/song/media/outer/url?id=851008
+TH12.3-东方非想天则-活泼的纯情小姑娘-おてんば恋娘,琪露诺,http://music.163.com/song/media/outer/url?id=851012
+TH12.3-东方非想天则-上海红茶馆 ～ Chinese Tea-上海红茶馆　~ Chinese Tea,红美铃,http://music.163.com/song/media/outer/url?id=851016
+TH12.3-东方非想天则-灵知的太阳信仰 ～ Nuclear Fusion-霊知の太阳信仰　~ Nuclear Fusion,灵乌路空,http://music.163.com/song/media/outer/url?id=851019
+TH12.3-东方非想天则-明日之盛、昨日之俗-明日ハレの日、ケの昨日,洩矢诹访子,http://music.163.com/song/media/outer/url?id=851022
+TH12.3-东方非想天则-二色莲花蝶 ～ Ancients-二色莲花蝶　~ Ancients,博丽灵梦,http://music.163.com/song/media/outer/url?id=851034
+TH12.3-东方非想天则-恋色Magic-恋色マジック,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=851037
+TH12.3-东方非想天则-the Grimoire of Alice-the Grimoire of Alice,爱丽丝·玛格特洛依德,http://music.163.com/song/media/outer/url?id=851041
+TH12.3-东方非想天则-巴瓦鲁魔法图书馆-ヴワル魔法図书馆,小恶魔,http://music.163.com/song/media/outer/url?id=851044
+TH12.8-妖精大战争-妖精大战争 ～ Fairy Wars-妖精大戦争 ～ Fairy Wars,光之三妖精,http://music.163.com/song/media/outer/url?id=29715513
+TH12.8-妖精大战争-Magus Night-メイガスナイト,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=29715515
+TH13-东方神灵庙-Ghost Lead-ゴーストリード,西行寺幽幽子,http://music.163.com/song/media/outer/url?id=509005
+TH13-东方神灵庙-门前的妖怪小姑娘-門前の妖怪小娘,幽谷响子,http://music.163.com/song/media/outer/url?id=509011
+TH13-东方神灵庙-Rigid Paradise-リジッドパラダイス,宫古芳香,http://music.163.com/song/media/outer/url?id=509019
+TH13-东方神灵庙-古老的元神-古きユアンシェン,霍青娥,http://music.163.com/song/media/outer/url?id=509030
+TH13-东方神灵庙-梦殿大祀庙-夢殿大祀廟,苏我屠自古,http://music.163.com/song/media/outer/url?id=509034
+TH13-东方神灵庙-大神神话传-大神神話伝,物部布都,http://music.163.com/song/media/outer/url?id=509040
+TH13-东方神灵庙-圣德传说 ～ True Administrator-聖徳伝説 ～ True Administrator,丰聪耳神子,http://music.163.com/song/media/outer/url?id=509047
+TH13-东方神灵庙-佐渡的二岩-佐渡の二ッ岩,二岩猯藏,http://music.163.com/song/media/outer/url?id=509053
+TH13.5-东方心绮楼-春色小径 ～ Colorful Path-春色小径　～ Colorful Path,博丽灵梦,http://music.163.com/song/media/outer/url?id=27582770
+TH13.5-东方心绮楼-Magus Night-メイガスナイト,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=27582772
+TH13.5-东方心绮楼-守旧老爹与前卫少女-時代親父とハイカラ少女,云居一轮＆云山,http://music.163.com/song/media/outer/url?id=27582774
+TH13.5-东方心绮楼-感情的摩天楼 ～ Cosmic Mind-感情の摩天楼　～ Cosmic Mind,圣白莲,http://music.163.com/song/media/outer/url?id=27582776
+TH13.5-东方心绮楼-大神神话传-大神神話伝,物部布都,http://music.163.com/song/media/outer/url?id=27582778
+TH13.5-东方心绮楼-圣德传说 ～ True Administrator-聖徳伝説　～ True Administrator,丰聪耳神子,http://music.163.com/song/media/outer/url?id=27582780
+TH13.5-东方心绮楼-芥川龙之介的河童 ～ Candid Friend-芥川龍之介の河童 ～ Candid Friend,河城荷取,http://music.163.com/song/media/outer/url?id=27582782
+TH13.5-东方心绮楼-哈德曼的妖怪少女-ハルトマンの妖怪少女,古明地恋,http://music.163.com/song/media/outer/url?id=27582784
+TH13.5-东方心绮楼-佐渡的二岩-佐渡のニッ岩,二岩猯藏,http://music.163.com/song/media/outer/url?id=27582788
+TH13.5-东方心绮楼-幻想乡的二岩-幻想郷の二ッ岩,二岩猯藏,http://music.163.com/song/media/outer/url?id=27582792
+TH13.5-东方心绮楼-亡失的情感-亡失のエモーション,秦心,http://music.163.com/song/media/outer/url?id=27582796
+TH14-东方辉针城-秘境的人鱼-秘境のマーメイド,若鹭姬,http://music.163.com/song/media/outer/url?id=28219110
+TH14-东方辉针城-柳树下的杜拉罕-柳の下のデュラハン,赤蛮奇,http://music.163.com/song/media/outer/url?id=28219112
+TH14-东方辉针城-孤独的狼人-孤独なウェアウルフ,今泉影狼,http://music.163.com/song/media/outer/url?id=28219114
+TH14-东方辉针城-幻想净琉璃-幻想浄瑠璃,九十九弁弁＆九十九八桥,http://music.163.com/song/media/outer/url?id=28219116
+TH14-东方辉针城-Reverse Ideology-リバースイデオロギー,鬼人正邪,http://music.163.com/song/media/outer/url?id=28219118
+TH14-东方辉针城-辉光之针的小人族 ～ Little Princess-輝く針の小人族 ～ Little Princess,少名针妙丸,http://music.163.com/song/media/outer/url?id=28219120
+TH14-东方辉针城-原初的节拍 ～ Pristine Beat-始原のビート ～ Pristine Beat,堀川雷鼓,http://music.163.com/song/media/outer/url?id=28219122
+TH14.5-东方深秘录-辉光之针的小人族 ～ Little Princess-輝く針の小人族 ~ Little Princess,少名针妙丸,http://music.163.com/song/media/outer/url?id=34002887
+TH14.5-东方深秘录-华狭间的战场-華狭間のバトルフィールド,茨木华扇,http://music.163.com/song/media/outer/url?id=34002871
+TH14.5-东方深秘录-Last Occultism ～ 现世的秘术师-ラストオカルティズム ~ 現し世の秘術師,宇佐见堇子,http://music.163.com/song/media/outer/url?id=34002873
+TH15-东方绀珠传-兔已着陆-兎は舞い降りた,清兰,http://music.163.com/song/media/outer/url?id=33991784
+TH15-东方绀珠传-九月的南瓜-九月のパンプキン,铃瑚,http://music.163.com/song/media/outer/url?id=33991807
+TH15-东方绀珠传-永远的春梦-永遠の春夢,哆来咪·苏伊特,http://music.163.com/song/media/outer/url?id=33991810
+TH15-东方绀珠传-逆转的命运之轮-逆転するホイールオブフォーチュン,稀神探女,http://music.163.com/song/media/outer/url?id=33991812
+TH15-东方绀珠传-星条旗的小丑-星条旗のピエロ,克劳恩皮丝,http://music.163.com/song/media/outer/url?id=34003789
+TH15-东方绀珠传-Pure Furies ～ 心之所在-ピュアヒューリーズ ～ 心の在処,纯狐,http://music.163.com/song/media/outer/url?id=34003791
+TH15-东方绀珠传-Pandemonic Planet-パンデモニックプラネット,赫卡提亚·拉碧斯拉祖利,http://music.163.com/song/media/outer/url?id=34003794
+TH15.5-东方凭依华-凭坐处于梦与现实之间 ～ Necro-Fantasia-憑坐は夢と現の間に ~ Necro-Fantasia,八云紫,http://music.163.com/song/media/outer/url?id=561307021
+TH15.5-东方凭依华-今宵是飘逸的自我主义者(Live ver) ～ Egoistic Flowers.-今宵は飄逸なエゴイスト (Live ver) ~ Egoistic Flowers,依神女苑＆依神紫苑,http://music.163.com/song/media/outer/url?id=561307037
+TH16-东方天空璋-盛夏的妖精梦-真夏の妖精の夢,爱塔妮缇·拉尔瓦,http://music.163.com/song/media/outer/url?id=477215246
+TH16-东方天空璋-深山的遭遇-山奥のエンカウンター,坂田合欢,http://music.163.com/song/media/outer/url?id=477215248
+TH16-东方天空璋-一对的神兽-一対の神獣,高丽野阿吽,http://music.163.com/song/media/outer/url?id=477215250
+TH16-东方天空璋-魔法的笠地藏-魔法の笠地蔵,矢田寺成美,http://music.163.com/song/media/outer/url?id=497463990
+TH16-东方天空璋-Crazy Back Dancers-クレイジーバックダンサーズ,丁礼田舞＆尔子田里乃,http://music.163.com/song/media/outer/url?id=497463992
+TH16-东方天空璋-被秘匿的四个季节-秘匿されたフォーシーズンズ,摩多罗隐岐奈,http://music.163.com/song/media/outer/url?id=497463994
+TH16-东方天空璋-秘神摩多罗 ～ Hidden Star in All Seasons.-秘神マターラ ~ Hidden Star in All Seasons,摩多罗隐岐奈,http://music.163.com/song/media/outer/url?id=497463996
+TH16.5-秘封噩梦日记-悪夢日記-噩梦日记,宇佐见堇子,http://music.163.com/song/media/outer/url?id=1300452648
+TH16.5-秘封噩梦日记-Lucid Dreamer-ルーシッドドリーマー,宇佐见堇子,http://music.163.com/song/media/outer/url?id=1300423634
+TH16.5-秘封噩梦日记-Lunatic Dreamer-ルナティックドリーマー,宇佐见堇子,http://music.163.com/song/media/outer/url?id=1300452649
+TH16.5-秘封噩梦日记-Nightmare Diary-ナイトメアダイアリー,宇佐见堇子,http://music.163.com/song/media/outer/url?id=1300595620
+TH17-东方鬼形兽-Jelly Stone-ジェリーストーン,戎璎花,http://music.163.com/song/media/outer/url?id=1381562764
+TH17-东方鬼形兽-石之婴儿与水中牛-石の赤子と水中の牛,牛崎润美,http://music.163.com/song/media/outer/url?id=1381564337
+TH17-东方鬼形兽-Seraphic Chicken-セラフィックチキン,庭渡久侘歌,http://music.163.com/song/media/outer/url?id=1381562765
+TH17-东方鬼形兽-Tortoise Dragon ～ 幸运与不幸-トータスドラゴン ～ 幸運と不運,吉吊八千慧,http://music.163.com/song/media/outer/url?id=1384324154
+TH17-东方鬼形兽-陶瓷的杖刀人-セラミックスの杖刀人,杖刀偶磨弓,http://music.163.com/song/media/outer/url?id=1384324156
+TH17-东方鬼形兽-寄世界于偶像 ～ Idoratrize World-偶像に世界を委ねて ～ Idoratrize World,埴安神袿姬,http://music.163.com/song/media/outer/url?id=1384318412
+TH17-东方鬼形兽-圣德太子的天马 ～ Dark Pegasus-聖徳太子のペガサス ～ Dark Pegasus,骊驹早鬼,http://music.163.com/song/media/outer/url?id=1384324244
+西方project-秋霜玉-Primrose Shiver-プリムローズシヴァ,米莉亚,http://music.163.com/song/media/outer/url?id=30854133
+西方project-秋霜玉-Disastrous Gemini-ディザストラスジェミニ,冥&舞,http://music.163.com/song/media/outer/url?id=30854134
+西方project-秋霜玉-天空军团-天空アーミー,盖茨,http://music.163.com/song/media/outer/url?id=30854137
+西方project-秋霜玉-机械马戏团 ～ Reverie-機械サーカス ～ Reverie,玛丽,http://music.163.com/song/media/outer/url?id=30854138
+西方project-秋霜玉-魔法少女十字军-魔法少女十字軍,埃利希,http://music.163.com/song/media/outer/url?id=30854142
+西方project-秋霜玉-魔女们的舞会 ～ Magus-魔女達の舞踏会 ～ Magus,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=30854146
+西方project-秋霜玉-二色莲花蝶 ～ Ancients-二色蓮花蝶 ～ Ancients,博丽灵梦,http://music.163.com/song/media/outer/url?id=30854151
+西方project-稀翁玉-天鹅绒少女战 ～ Velvet Battle-天鵞絨少女戦 ～ Velvet Battle,VIVIT,http://music.163.com/song/media/outer/url?id=30854182
+西方project-稀翁玉-Castle Explorer -in the Sky--Castle Explorer -in the Sky-,盖茨,http://music.163.com/song/media/outer/url?id=30854183
+西方project-稀翁玉-俄耳甫斯的诗 ～ Pseudoclassic-オルフェの詩 ～ Pseudoclassic,冥&舞,http://music.163.com/song/media/outer/url?id=30854184
+西方project-稀翁玉-新幻想 ～ New Fantasy-新幻想 ～ New Fantasy,米莉亚,http://music.163.com/song/media/outer/url?id=30854185
+西方project-稀翁玉-奥尔良的圣骑士-オルレアンの聖騎士,玛丽,http://music.163.com/song/media/outer/url?id=30854188
+西方project-稀翁玉-My Maid、 Sweet Maid-My Maid、 Sweet Maid,埃利希,http://music.163.com/song/media/outer/url?id=30854186
+西方project-稀翁玉-樱花之恋塚 ～ Flower of Japan-桜花之恋塚 ～ Flower of Japan,风见幽香,http://music.163.com/song/media/outer/url?id=30854187
+西方project-稀翁玉-少女战士 ～ Heart of Valkyrie-乙女戦士 ～ Heart of Valkyrie,摩根,http://music.163.com/song/media/outer/url?id=30854189
+西方project-稀翁玉-神秘的人偶 ～ God Knows-エニグマティクドール ～ God Knows,缪斯,http://music.163.com/song/media/outer/url?id=30854190
+TH12.5-东方文花帖DS-Newshound-ニュースハウンド,姬海棠果,http://music.163.com/song/media/outer/url?id=29715584
+TH12.5-东方文花帖DS-你所在之城的怪事-あなたの町の怪事件,姬海棠果,http://music.163.com/song/media/outer/url?id=29715585
+TH12.5-东方文花帖DS-现代妖怪殖民地-妖怪モダンコロニー,姬海棠果,http://music.163.com/song/media/outer/url?id=29715586
+TH12.5-东方文花帖DS-复仇女神的要塞-ネメシスの要塞,姬海棠果,http://music.163.com/song/media/outer/url?id=29715587
+TH12.5-东方文花帖DS-无间之钟　～ Infinite Nightmare-無間の鐘　～ Infinite Nightmare,姬海棠果,http://music.163.com/song/media/outer/url?id=29715588
+TH12.5-东方文花帖DS-妖怪之山　～ Mysterious Mountain-妖怪の山　～ Mysterious Mountain,射命丸文,http://music.163.com/song/media/outer/url?id=29715589
+设定集-东方求闻史记-阿礼的孩子-阿礼の子供,稗田阿求,http://music.163.com/song/media/outer/url?id=29710956
+漫画-东方铃奈庵-识文解意的爱书人-判読眼のビブロフィリア,本居小铃,http://music.163.com/song/media/outer/url?id=468513480
+漫画-东方三月精- Sunny Rutile Flection-サニールチルフレクション,桑尼·米尔克,http://music.163.com/song/media/outer/url?id=29710940
+漫画-东方三月精-因夜失眠-夜だから眠れない,露娜·切露德,http://music.163.com/song/media/outer/url?id=29710941
+漫画-东方三月精-妖精灿烂的样子-妖精燦々として,斯塔·萨菲雅,http://music.163.com/song/media/outer/url?id=29710942
+漫画-东方儚月抄-绵月的符卡　～ Lunatic Blue-綿月のスペルカード ～Lunatic Blue,绵月丰姬＆绵月依姬,http://music.163.com/song/media/outer/url?id=29710959
+音乐CD-大空魔术-天空的格林尼治-天空のグリニッジ,宇佐见莲子,http://music.163.com/song/media/outer/url?id=22765949
+音乐CD-蓮台野夜行-魔术师梅莉-魔術師メリー,玛艾露贝莉·赫恩,http://music.163.com/song/media/outer/url?id=22766029
+音乐CD-蓮台野夜行-少女秘封俱乐部-少女秘封倶楽部,秘封组,http://music.163.com/song/media/outer/url?id=22766028
+音乐CD-蓮台野夜行-月之妖鸟、化猫之幻-月の妖鳥、化猫の幻,秘封组,http://music.163.com/song/media/outer/url?id=22766019
+TH14.3-弹幕天邪鬼-燃起犯规的狼烟-反則の狼煙を上げろ,鬼人正邪,http://music.163.com/song/media/outer/url?id=28941725
+TH14.3-弹幕天邪鬼-以犯规对不可能的弹幕-不可能弾幕には反則を,鬼人正邪,http://music.163.com/song/media/outer/url?id=28941726
+TH14.3-弹幕天邪鬼-Midnight Spell Card-ミッドナイトスペルカード,鬼人正邪,http://music.163.com/song/media/outer/url?id=28941727
+TH14.3-弹幕天邪鬼-浪漫逃飞行-ロマンチック逃飛行,鬼人正邪,http://music.163.com/song/media/outer/url?id=28941728
+TH14.3-弹幕天邪鬼-永远的三日天下-永遠の三日天下,鬼人正邪,http://music.163.com/song/media/outer/url?id=28941729
+设定集-The Grimoire of Marisa-魔法使的忧郁-魔法使いの憂鬱,雾雨魔理沙,http://music.163.com/song/media/outer/url?id=29710961`
+
+            table = document.getElementById('full-table');
+            console.log(table);
+            var rows = data.split('\n');
+            var content = '';
+            rows.pop();
+            content += `
+                <colgroup>
+                  <col style="width: 60px;">
+                </colgroup>`
+            content += '<tr><td>序号</td><td>曲名</td><td>牌名</td><td>试听</td></tr>'
+            rows.forEach(function (row, idx) {
+                var columns = row.split(',');
+                columns.unshift(idx); // 添加行索引
+                content += '<tr>';
+                columns.forEach(function (column, index) {
+                    if (index != 3) {
+                        content += '<td>' + column + '</td>';
+                    } else {
+                        content += `<td><audio controls="controls" src="${column}" id="player" type="audio/ogg" loop id="full-table-${idx}"></audio></td>`;
+                    }
+                });
+                // if (idx != 0) content += '<td><input type="checkbox" class="checkbox" id=' + idx + '></td>';
+                // else content += '<td><input type="checkbox" class="checkbox" onclick="javascript:checkAll()" id="checkAll" value="全选"></td>'
+                content += '</tr>';
+            });
+            table.innerHTML = content;
+            console.log(table)
+        }
+
+        // 根据歌牌列表选择歌曲
+        loadCards();
+        function loadCards() {
+            var cardText = `露米娅,大妖精,琪露诺,红美铃,小恶魔,帕秋莉·诺蕾姬,十六夜咲夜,蕾米莉亚·斯卡蕾特,芙兰朵露·斯卡蕾特,蕾蒂·霍瓦特洛克,橙,爱丽丝·玛格特洛依德,莉莉白,普莉兹姆利巴三姐妹,魂魄妖梦,西行寺幽幽子,八云蓝,八云紫,博丽灵梦,雾雨魔理沙,伊吹萃香,莉格露·奈特巴格,米斯蒂娅·萝蕾拉,上白泽慧音,因幡帝,铃仙·优昙华院·因幡,八意永琳,蓬莱山辉夜,藤原妹红,射命丸文,梅蒂欣·梅兰可莉,风见幽香,四季映姬,小野塚小町,秋静叶,秋穣子,键山雏,河城荷取,犬走椛,东风谷早苗,八坂神奈子,洩矢诹访子,永江衣玖,比那名居天子,琪斯美,黑谷山女,水桥帕露西,星熊勇仪,古明地觉,火焰猫燐,灵乌路空,古明地恋,娜兹玲,多多良小伞,云居一轮＆云山,村纱水蜜,寅丸星,圣白莲,封兽鵺,幽谷响子,宫古芳香,霍青娥,苏我屠自古,物部布都,丰聪耳神子,二岩猯藏,秦心,若鹭姬,赤蛮奇,今泉影狼,九十九弁弁＆九十九八桥,鬼人正邪,少名针妙丸,堀川雷鼓,茨木华扇,宇佐见堇子,清兰,铃瑚,哆来咪·苏伊特,稀神探女,克劳恩皮丝,纯狐,赫卡提亚·拉碧斯拉祖利,依神女苑＆依神紫苑,爱塔妮缇·拉尔瓦,坂田合欢,高丽野阿吽,矢田寺成美,丁礼田舞＆尔子田里乃,摩多罗隐岐奈,姬海棠果,稗田阿求,本居小铃,桑尼·米尔克,露娜·切露德,斯塔·萨菲雅,绵月丰姬＆绵月依姬,宇佐见莲子,玛艾露贝莉·赫恩`
+            var cards = cardText.split(',')
+            console.log(cards)
+            var full_table = document.getElementById('full-table')
+            var rows = full_table.rows
+            // 随机打乱顺序
+            const shuffle = ([...arr]) => {
+                let m = arr.length;
+                while (m) {
+                    const i = Math.floor(Math.random() * m--);
+                    [arr[m], arr[i]] = [arr[i], arr[m]];
+                }
+                return arr;
+            };
+            // 选曲
+            var unplayed_table = document.getElementById('unplayed-table');
+            var content = '';
+            content += '<tr><td>曲名</td><td>牌名</td><td style="display: none">链接</td></tr>'
+
+            var order = Array.from(Array(rows.length - 1), (v, k) => k + 1);
+            order = shuffle(order)
+            order.forEach(function (j) {
+                var music_name = rows[j].cells[1].innerHTML
+                var card_name = rows[j].cells[2].innerHTML
+                var music_url = rows[j].cells[3].innerHTML
+                // 从卡牌列表中删除
+                for (k = 0; k < cards.length; ++k) {
+                    if (card_name.trim() == cards[k].trim()) {
+                        content += `<tr><td>${music_name}</td><td>${card_name}</td><td style="display: none">${music_url}</td></tr>`
+                        cards.splice(k, 1)
+                        break
+                    }
+                }
+            })
+            unplayed_table.innerHTML = content;
+            unplayed_table.child
+            if (cards.length != 0) {
+                var unload_cards = cards.join(',')
+                alert(unload_cards + '未加载')
+            }
+        }
+
+        // 下一首
+        function nextMusic() {
+            var unplayed_table = document.getElementById('unplayed-table')
+            var playing_table = document.getElementById('playing-table')
+            var played_table = document.getElementById('played-table')
+            // 如果正在播放的表中有，则移动到已播放列表中
+            if (playing_table.rows.length > 1) {
+                var row = playing_table.rows[1];
+                playing_table.deleteRow(1)
+                var newRow = played_table.insertRow(1);
+                for (var i = 0; i < row.cells.length; i++) {
+                    var newCell = newRow.insertCell(-1);
+                    newCell.innerHTML = row.cells[i].innerHTML;
+                }
+                newRow.cells[2].style = "display: none";
+            }
+            // 把未播放歌曲的第一行设为正在播放歌曲
+            var row = unplayed_table.rows[1]
+            playing_table.appendChild(row)
+            // 加载歌曲
+            loadMusic(row.cells[2].querySelector('audio').src)
+            // 显示隐藏答案
+            displayAnswer();
+        }
+        // 上一首
+        function lastMusic() {
+            var unplayed_table = document.getElementById('unplayed-table')
+            var playing_table = document.getElementById('playing-table')
+            var played_table = document.getElementById('played-table')
+            // 如果正在播放的表中有，则移动到已播放列表中
+            if (playing_table.rows.length > 1) {
+                var row = playing_table.rows[1];
+                playing_table.deleteRow(1)
+                var newRow = unplayed_table.insertRow(1);
+                for (var i = 0; i < row.cells.length; i++) {
+                    var newCell = newRow.insertCell(-1);
+                    newCell.innerHTML = row.cells[i].innerHTML;
+                }
+                newRow.cells[2].style = "display: none";
+            }
+            // 把未播放歌曲的第一行设为正在播放歌曲
+            var row = played_table.rows[1]
+            playing_table.appendChild(row)
+            // 加载歌曲
+            loadMusic(row.cells[2].querySelector('audio').src)
+            // 显示隐藏答案
+            displayAnswer();
+        }
+
+        // 加载音乐
+        function loadMusic(url) {
+            var audio = document.getElementById('player')
+            loadAudio(audio, url, function () {
+                var duration = audio.duration
+                audio.currentTime = Math.random() * duration
+                audio.play()
+                var audio_switch = document.getElementById("audio-switch")
+                audio_switch.innerText = '暂停';
+            })
+        }
+        function loadAudio(audio, url, callback) {
+            audio.src = url;
+            audio.load()
+            audio.onloadedmetadata = callback
+        }
+
+        // 显示隐藏答案
+        function switchAnswer() {
+            var answer_switch = document.getElementById("answer-switch")
+            var playing_table = document.getElementById("playing-table")
+            if (answer_switch.innerText == '显示答案') {
+                playing_table.hidden = false;
+                answer_switch.innerText = '隐藏答案';
+            } else {
+                playing_table.hidden = true;
+                answer_switch.innerText = '显示答案';
+            }
+        }
+
+        // 播放/暂停
+        function switchAudio() {
+            var audio = document.getElementById('player');
+            var audio_switch = document.getElementById("audio-switch")
+            if (audio_switch.innerText == '暂停') {
+                audio.pause()
+                audio_switch.innerText = '播放';
+            } else {
+                audio.play()
+                audio_switch.innerText = '暂停';
+            }
+        }
+
+        // 默认显示/隐藏答案
+        function answerDisplaySwitch() {
+            var answer_display_switch = document.getElementById('answer-display-switch');
+            if (answer_display_switch.innerText=='默认显示答案') {
+                answer_display_switch.innerText = '默认隐藏答案';
+                answer_display_switch.className = 'btn btn-secondary btn-sm';
+            } else {
+                answer_display_switch.innerText = '默认显示答案';
+                answer_display_switch.className = 'btn btn-primary btn-sm';
+            }
+        }
+
+        // 加载歌曲后显示/隐藏答案
+        function displayAnswer() {
+            var answer_display_switch = document.getElementById('answer-display-switch');
+            var answer_switch = document.getElementById("answer-switch")
+            var playing_table = document.getElementById("playing-table")
+            if (answer_display_switch.innerText=='默认显示答案') {
+                playing_table.hidden = false;
+                answer_switch.innerText = '隐藏答案';
+            } else {
+                playing_table.hidden = true;
+                answer_switch.innerText = '显示答案';
+            }
+        }
+    </script>
+</head>
+
+</html>
