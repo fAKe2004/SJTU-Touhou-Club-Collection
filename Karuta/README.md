@@ -3,6 +3,10 @@
 ## 简介
 东方歌牌是一种基于 **东方角色曲** 的反应类桌面游戏。播放器会播放角色曲的一段，玩家需要迅速从牌堆中找到对应角色并拍下。  
 
+#### [「Link」](https://www.bilibili.com/video/BV1gQ2rBQEDC/?share_source=copy_web&vd_source=97e6f96227f892be81ee63b7574cce6e&t=5089) 视频记录 (从 1 小时 24 分开始)。
+
+---
+
 ## 模式概览
 
 ### **1. 大乱斗玩法**
